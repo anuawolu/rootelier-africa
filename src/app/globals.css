@@ -104,12 +104,12 @@ textarea {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(247, 240, 228, 0.82);
+  color: var(--ink-soft);
   transition: color 0.2s ease;
 }
 
 .nav-links a:hover {
-  color: var(--bone);
+  color: var(--terracotta);
 }
 
 .nav-cta {
@@ -120,8 +120,8 @@ textarea {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink);
-  background: var(--bone);
+  color: var(--bone);
+  background: var(--ink);
   padding: 0.65rem 1.1rem;
   border-radius: 999px;
   transition:
@@ -131,7 +131,7 @@ textarea {
 
 .nav-cta:hover {
   transform: translateY(-1px);
-  background: #fff;
+  background: var(--indigo);
 }
 
 @media (max-width: 720px) {
@@ -146,52 +146,9 @@ textarea {
   min-height: 100svh;
   display: flex;
   align-items: flex-end;
-  color: var(--bone);
+  color: var(--ink);
   overflow: hidden;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(21, 42, 69, 0.35) 0%,
-      rgba(26, 20, 16, 0.55) 45%,
-      rgba(26, 20, 16, 0.88) 100%
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--terracotta) 0 14px,
-      var(--terracotta-deep) 14px 28px,
-      var(--ochre) 28px 36px,
-      var(--indigo) 36px 52px,
-      var(--sand-deep) 52px 64px
-    );
-  background-size: auto, 180px 100%;
-  animation: weave-drift 28s linear infinite;
-}
-
-@keyframes weave-drift {
-  from {
-    background-position: 0 0, 0 0;
-  }
-  to {
-    background-position: 0 0, 180px 0;
-  }
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse 70% 50% at 20% 20%,
-      rgba(201, 146, 42, 0.28),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 50% 40% at 80% 70%,
-      rgba(196, 92, 38, 0.22),
-      transparent 55%
-    );
-  pointer-events: none;
+  background: var(--bone);
 }
 
 .hero-inner {
@@ -209,13 +166,14 @@ textarea {
   letter-spacing: -0.02em;
   margin: 0 0 1.75rem;
   max-width: 12ch;
+  color: var(--ink);
 }
 
 .brand span {
   display: block;
   font-style: italic;
   font-weight: 500;
-  color: var(--ochre);
+  color: var(--terracotta);
 }
 
 .hero h1 {
@@ -226,7 +184,7 @@ textarea {
   letter-spacing: -0.01em;
   margin: 0 0 1rem;
   max-width: 22ch;
-  color: var(--bone);
+  color: var(--ink);
 }
 
 .hero-intro {
@@ -234,7 +192,7 @@ textarea {
   max-width: 38ch;
   font-size: 1.05rem;
   line-height: 1.65;
-  color: rgba(247, 240, 228, 0.82);
+  color: var(--ink-soft);
 }
 
 .hero-actions {
@@ -279,12 +237,12 @@ textarea {
 
 .btn-ghost {
   background: transparent;
-  color: var(--bone);
-  border-color: rgba(247, 240, 228, 0.4);
+  color: var(--ink);
+  border-color: rgba(26, 20, 16, 0.28);
 }
 
 .btn-ghost:hover {
-  border-color: var(--bone);
+  border-color: var(--ink);
 }
 
 .hero-enter .brand,
@@ -727,7 +685,6 @@ h2 {
     scroll-behavior: auto;
   }
 
-  .hero,
   .hero-enter .brand,
   .hero-enter h1,
   .hero-enter .hero-intro,
