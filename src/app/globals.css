@@ -14,8 +14,8 @@
   --ochre-deep: #a87820;
   --line: rgba(26, 20, 16, 0.14);
 
-  --display: var(--font-display), "Helvetica Neue", sans-serif;
-  --body: var(--font-body), "Helvetica Neue", sans-serif;
+  --display: var(--font-display), "Sora", sans-serif;
+  --body: var(--font-body), "Work Sans", "Helvetica Neue", sans-serif;
 }
 
 * {
@@ -461,6 +461,7 @@ textarea {
 
 .section-label {
   display: block;
+  font-family: var(--body);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -469,7 +470,8 @@ textarea {
   margin-bottom: 0.85rem;
 }
 
-h2 {
+h2,
+h3 {
   font-family: var(--display);
   font-size: clamp(1.85rem, 3.4vw, 2.6rem);
   font-weight: 600;
@@ -477,6 +479,10 @@ h2 {
   letter-spacing: -0.015em;
   margin: 0 0 1rem;
   color: var(--ink);
+}
+
+h3 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
 }
 
 .lede {

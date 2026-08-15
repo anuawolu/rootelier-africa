@@ -22,7 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sora.variable} ${workSans.variable}`}>
+    <html
+      lang="en"
+      className={`${sora.variable} ${workSans.variable} ${workSans.className}`}
+    >
       <body>{children}</body>
     </html>
   );
