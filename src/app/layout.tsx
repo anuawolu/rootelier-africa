@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Work_Sans } from "next/font/google";
+import { Sora, Work_Sans } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const sora = Sora({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  weight: ["600", "700"],
 });
 
 const workSans = Work_Sans({
@@ -23,10 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${workSans.variable}`}
-    >
+    <html lang="en" className={`${sora.variable} ${workSans.variable}`}>
       <body>{children}</body>
     </html>
   );

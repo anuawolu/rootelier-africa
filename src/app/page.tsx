@@ -1,39 +1,181 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
-const MATERIALS = [
+const YOUTUBE_SERIES_URL = "https://www.youtube.com/@RootelierAfrica";
+const SERIES_THUMB_SRC = "/series/thumbnail.jpeg";
+
+const SHUFFLE_MATERIALS = [
   {
-    title: "Textiles",
-    description:
-      "Woven cloths, resist-dyed patterns, and hand-spun fibers that carry lineage into modern garments and interiors.",
-    swatch: "swatch-textiles",
+    label: "Pottery",
+    src: "/materials/pottery.jpeg",
+    origin: "Origin — Suame, Ghana · Est. 1700s",
+    caption:
+      "Hand-thrown clay vessels, shaped on the wheel and fired using techniques passed through generations.",
   },
   {
-    title: "Basketry",
-    description:
-      "Coil, plait, and weave techniques that turn grass, raffia, and palm into vessels of daily life and design.",
-    swatch: "swatch-basketry",
+    label: "Basketry",
+    src: "/materials/basketry.jpeg",
+    origin: "Origin — Bolgatanga, Ghana · Est. 1800s",
+    caption:
+      "Palm fronds woven by hand into baskets, each pattern carrying its own regional signature.",
   },
   {
-    title: "Pottery",
-    description:
-      "Earth shaped by fire — functional vessels and sculptural forms rooted in regional clay traditions.",
-    swatch: "swatch-pottery",
+    label: "Weaving",
+    src: "/materials/weaving.jpeg",
+    origin: "Origin — Kano, Nigeria · Est. 1500s",
+    caption:
+      "Strip-woven cloth on traditional looms, threads dyed in deep indigo before they meet the frame.",
   },
   {
-    title: "Wood carving",
-    description:
-      "Carved stools, masks, and furniture where grain, tool marks, and ceremony meet contemporary craft.",
-    swatch: "swatch-wood",
+    label: "Wood carving",
+    src: "/materials/wood-carving.jpeg",
+    origin: "Origin — Esie, Nigeria · Est. 1900s",
+    caption:
+      "Utensils and vessels carved from teak, sanded smooth and finished by hand.",
   },
 ] as const;
 
-const YOUTUBE_SERIES_URL = "https://www.youtube.com/@RootelierAfrica";
+type ShuffleRole = "main" | "thumb" | "hidden" | "out";
+
+/** Role progression for each tile: main → out → hidden → thumb → main */
+const ROLE_CYCLE: ShuffleRole[] = ["main", "out", "hidden", "thumb"];
+/** Starting offset in ROLE_CYCLE for materials [0..3] */
+const ROLE_START = [0, 3, 2, 1] as const;
+
+function roleForMaterial(step: number, materialIndex: number): ShuffleRole {
+  return ROLE_CYCLE[(ROLE_START[materialIndex] + step) % ROLE_CYCLE.length];
+}
+
+const SHUFFLE_INTERVAL_MS = 4200;
+const SHUFFLE_TRANSFORM_MS = 1400;
+
+type TileMotion = "exiting" | "snap";
 
 export default function Home() {
   const pageRef = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [shuffleStep, setShuffleStep] = useState(0);
+  const [captionVisible, setCaptionVisible] = useState(true);
+  const [captionMaterial, setCaptionMaterial] = useState<
+    (typeof SHUFFLE_MATERIALS)[number]
+  >(SHUFFLE_MATERIALS[0]);
+  const [tileMotion, setTileMotion] = useState<Record<number, TileMotion>>(
+    {},
+  );
+  const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const exitTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const shuffleStepRef = useRef(0);
+
+  function tileClassName(index: number) {
+    const motion = tileMotion[index];
+    if (motion === "exiting") return "hero-tile is-exiting";
+    if (motion === "snap") return "hero-tile is-hidden is-snap";
+    return `hero-tile is-${roleForMaterial(shuffleStep, index)}`;
+  }
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    function beginLeftExit(exitingIndices: number[]) {
+      setTileMotion((current) => {
+        const updated = { ...current };
+        exitingIndices.forEach((index) => {
+          updated[index] = "exiting";
+        });
+        return updated;
+      });
+
+      const timer = setTimeout(() => {
+        setTileMotion((current) => {
+          const updated = { ...current };
+          exitingIndices.forEach((index) => {
+            updated[index] = "snap";
+          });
+          return updated;
+        });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setTileMotion((current) => {
+              const updated = { ...current };
+              exitingIndices.forEach((index) => {
+                delete updated[index];
+              });
+              return updated;
+            });
+          });
+        });
+      }, SHUFFLE_TRANSFORM_MS);
+
+      exitTimersRef.current.push(timer);
+    }
+
+    function materialForMain(step: number) {
+      return (
+        SHUFFLE_MATERIALS[
+          SHUFFLE_MATERIALS.findIndex(
+            (_, index) => roleForMaterial(step, index) === "main",
+          )
+        ] ?? SHUFFLE_MATERIALS[0]
+      );
+    }
+
+    function advanceShuffle() {
+      const prev = shuffleStepRef.current;
+      const next = (prev + 1) % SHUFFLE_MATERIALS.length;
+      shuffleStepRef.current = next;
+
+      const exitingIndices: number[] = [];
+      for (let index = 0; index < SHUFFLE_MATERIALS.length; index += 1) {
+        if (
+          roleForMaterial(prev, index) === "out" &&
+          roleForMaterial(next, index) === "hidden"
+        ) {
+          exitingIndices.push(index);
+        }
+      }
+
+      if (exitingIndices.length && !prefersReduced) {
+        beginLeftExit(exitingIndices);
+      }
+
+      if (prefersReduced) {
+        setShuffleStep(next);
+        setCaptionMaterial(materialForMain(next));
+        setCaptionVisible(true);
+        return;
+      }
+
+      // Hide caption quickly; keep it gone until the photo settle finishes
+      setCaptionVisible(false);
+      setShuffleStep(next);
+
+      if (captionTimerRef.current) clearTimeout(captionTimerRef.current);
+      captionTimerRef.current = setTimeout(() => {
+        // Frames have stopped — swap copy, then fade caption in
+        setCaptionMaterial(materialForMain(next));
+        requestAnimationFrame(() => {
+          setCaptionVisible(true);
+        });
+        captionTimerRef.current = null;
+      }, SHUFFLE_TRANSFORM_MS);
+    }
+
+    const intervalId = setInterval(() => {
+      advanceShuffle();
+    }, SHUFFLE_INTERVAL_MS);
+
+    return () => {
+      clearInterval(intervalId);
+      if (captionTimerRef.current) clearTimeout(captionTimerRef.current);
+      exitTimersRef.current.forEach(clearTimeout);
+      exitTimersRef.current = [];
+    };
+  }, []);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -76,55 +218,79 @@ export default function Home() {
     <div ref={pageRef}>
       <div className="grain" aria-hidden="true" />
 
-      <header className="site-header">
-        <div className="wrap">
-          <nav aria-label="Primary">
-            <ul className="nav-links">
-              <li>
-                <a href="#about">About</a>
-              </li>
-              <li>
-                <a href="#materials">Materials</a>
-              </li>
-              <li>
-                <a href="#series">Series</a>
-              </li>
-            </ul>
-          </nav>
-          <a className="nav-cta" href="#contact">
-            Partner with us
-          </a>
-        </div>
-      </header>
-
       <main>
-        <section className="hero" aria-labelledby="hero-brand">
-          <div className="wrap hero-inner hero-enter">
-            <p className="brand" id="hero-brand">
-              Rootelier
-              <span>Africa</span>
-            </p>
-            <h1>The stories inside every material.</h1>
-            <p className="hero-intro">
-              A design-led storytelling platform exploring African textiles,
-              basketry, pottery, and wood carving — and the businesses shaping
-              them into modern products.
-            </p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#materials">
-                Explore materials
-              </a>
-              <a className="btn btn-ghost" href="#series">
-                Watch the series
-              </a>
+        <section className="hero" id="top" aria-label="Rootelier">
+          <header className="hero-nav">
+            <a className="hero-logo" href="#top">
+              Rootelier Africa
+            </a>
+            <nav aria-label="Primary">
+              <ul className="hero-nav-links">
+                <li>
+                  <a href="#about">About</a>
+                </li>
+                <li>
+                  <a href="#series">Series</a>
+                </li>
+                <li>
+                  <a href="#contact">Contact</a>
+                </li>
+              </ul>
+            </nav>
+          </header>
+
+          <div className="hero-body">
+            <div className="hero-shuffle">
+              <div className="hero-stage" aria-hidden="true">
+                {SHUFFLE_MATERIALS.map((material, index) => (
+                  <figure
+                    key={material.label}
+                    className={tileClassName(index)}
+                  >
+                    <Image
+                      className="hero-tile-image"
+                      src={material.src}
+                      alt=""
+                      fill
+                      sizes="(max-width: 720px) 280px, 480px"
+                      priority={index === 0}
+                    />
+                    <figcaption>{material.label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+
+              <div
+                className={`hero-caption${captionVisible ? " is-visible" : ""}`}
+              >
+                <p className="hero-caption-name">{captionMaterial.label}</p>
+                <p className="hero-caption-origin">{captionMaterial.origin}</p>
+                <p className="hero-caption-copy">{captionMaterial.caption}</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="section about" id="about" aria-labelledby="about-heading">
+        <section
+          className="slide-up story"
+          id="story"
+          aria-labelledby="story-heading"
+        >
+          <div className="story-brand-wrap">
+            <h2 id="story-heading" className="story-brand">
+              ROOTELIER AFRICA
+            </h2>
+          </div>
+        </section>
+
+        <section
+          className="slide-up section about"
+          id="about"
+          aria-labelledby="about-heading"
+        >
           <div className="wrap about-grid">
             <div className="reveal">
-              <span className="section-label">About</span>
+              <span className="section-label">About us</span>
               <h2 id="about-heading">Rooted in craft. Made for now.</h2>
             </div>
             <div className="about-copy">
@@ -149,46 +315,17 @@ export default function Home() {
                   Every thread, coil, vessel, and carved form holds a story worth
                   telling carefully.
                 </p>
+                <p className="about-aside-attr">— Anu Awolu, Founder</p>
               </aside>
             </div>
           </div>
         </section>
 
         <section
-          className="section materials"
-          id="materials"
-          aria-labelledby="materials-heading"
+          className="slide-up section series"
+          id="series"
+          aria-labelledby="series-heading"
         >
-          <div className="wrap">
-            <div className="materials-head reveal">
-              <span className="section-label">Materials</span>
-              <h2 id="materials-heading">Four craft languages we follow</h2>
-              <p className="lede">
-                From loom to lathe, these materials shape the stories we tell —
-                and the businesses bringing them into new rooms, wardrobes, and
-                markets.
-              </p>
-            </div>
-
-            <div className="material-grid">
-              {MATERIALS.map((material, index) => (
-                <article
-                  key={material.title}
-                  className={`material-card reveal reveal-delay-${index % 3}`}
-                >
-                  <div
-                    className={`material-swatch ${material.swatch}`}
-                    aria-hidden="true"
-                  />
-                  <h3>{material.title}</h3>
-                  <p>{material.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section series" id="series" aria-labelledby="series-heading">
           <div className="wrap series-grid">
             <div className="reveal">
               <span className="section-label">New Series</span>
@@ -198,15 +335,25 @@ export default function Home() {
                 short films that sit with process, place, and the businesses
                 building on tradition.
               </p>
-              <a
-                className="btn btn-primary"
-                href={YOUTUBE_SERIES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Watch on YouTube
-                <span aria-hidden="true">↗</span>
-              </a>
+              <div className="series-actions">
+                <a
+                  className="btn btn-primary"
+                  href={YOUTUBE_SERIES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch on YouTube
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="btn btn-series-secondary"
+                  href={YOUTUBE_SERIES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View all episodes
+                </a>
+              </div>
             </div>
 
             <a
@@ -216,6 +363,13 @@ export default function Home() {
               rel="noopener noreferrer"
               aria-label="Open Rootelier Africa series on YouTube"
             >
+              <Image
+                className="series-thumb"
+                src={SERIES_THUMB_SRC}
+                alt="Rootelier Africa series episode thumbnail"
+                fill
+                sizes="(max-width: 860px) 100vw, 40vw"
+              />
               <span className="play" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
@@ -226,7 +380,7 @@ export default function Home() {
         </section>
 
         <section
-          className="section contact"
+          className="slide-up section contact"
           id="contact"
           aria-labelledby="contact-heading"
         >
@@ -287,16 +441,16 @@ export default function Home() {
             </form>
           </div>
         </section>
-      </main>
 
-      <footer className="site-footer">
-        <div className="wrap footer-row">
-          <p className="footer-brand">Rootelier Africa</p>
-          <p className="footer-meta">
-            © {new Date().getFullYear()} · Stories in every material
-          </p>
-        </div>
-      </footer>
+        <footer className="slide-up site-footer">
+          <div className="wrap footer-row">
+            <p className="footer-brand">Rootelier Africa</p>
+            <p className="footer-meta">
+              © {new Date().getFullYear()} · Stories in every material
+            </p>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 }
