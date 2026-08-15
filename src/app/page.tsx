@@ -55,7 +55,10 @@ type TileMotion = "exiting" | "snap";
 
 export default function Home() {
   const pageRef = useRef<HTMLDivElement>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [formStatus, setFormStatus] = useState<"idle" | "loading" | "success" | "error">(
+    "idle",
+  );
+  const [formError, setFormError] = useState<string | null>(null);
   const [shuffleStep, setShuffleStep] = useState(0);
   const [captionVisible, setCaptionVisible] = useState(true);
   const [captionMaterial, setCaptionMaterial] = useState<
@@ -208,10 +211,42 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+
+    setFormStatus("loading");
+    setFormError(null);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+
+      if (!response.ok) {
+        setFormStatus("error");
+        setFormError(
+          payload?.error ?? "Unable to send your message. Please try again.",
+        );
+        return;
+      }
+
+      form.reset();
+      setFormStatus("success");
+    } catch {
+      setFormStatus("error");
+      setFormError("Unable to send your message. Please try again.");
+    }
   }
 
   return (
@@ -219,26 +254,26 @@ export default function Home() {
       <div className="grain" aria-hidden="true" />
 
       <main>
-        <section className="hero" id="top" aria-label="Rootelier">
-          <header className="hero-nav">
-            <a className="hero-logo" href="#top">
-              Rootelier Africa
-            </a>
-            <nav aria-label="Primary">
-              <ul className="hero-nav-links">
-                <li>
-                  <a href="#about">About</a>
-                </li>
-                <li>
-                  <a href="#series">Series</a>
-                </li>
-                <li>
-                  <a href="#contact">Contact</a>
-                </li>
-              </ul>
-            </nav>
-          </header>
+        <header className="site-header">
+          <a className="hero-logo" href="#top">
+            Rootelier Africa
+          </a>
+          <nav aria-label="Primary">
+            <ul className="hero-nav-links">
+              <li>
+                <a href="#about">About</a>
+              </li>
+              <li>
+                <a href="#series">Series</a>
+              </li>
+              <li>
+                <a href="#contact">Contact</a>
+              </li>
+            </ul>
+          </nav>
+        </header>
 
+        <section className="hero" id="top" aria-label="Rootelier">
           <div className="hero-body">
             <div className="hero-shuffle">
               <div className="hero-stage" aria-hidden="true">
@@ -408,6 +443,7 @@ export default function Home() {
                   autoComplete="name"
                   required
                   placeholder="Your name"
+                  disabled={formStatus === "loading"}
                 />
               </div>
               <div className="field">
@@ -419,6 +455,7 @@ export default function Home() {
                   autoComplete="email"
                   required
                   placeholder="you@studio.com"
+                  disabled={formStatus === "loading"}
                 />
               </div>
               <div className="field">
@@ -428,14 +465,24 @@ export default function Home() {
                   name="message"
                   required
                   placeholder="What are you making, and how can we collaborate?"
+                  disabled={formStatus === "loading"}
                 />
               </div>
-              <button className="btn btn-primary" type="submit">
-                Send message
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={formStatus === "loading"}
+              >
+                {formStatus === "loading" ? "Sending…" : "Send message"}
               </button>
-              {submitted ? (
+              {formStatus === "success" ? (
                 <p className="form-status" role="status">
                   Thank you — we will be in touch soon.
+                </p>
+              ) : null}
+              {formStatus === "error" && formError ? (
+                <p className="form-status form-status-error" role="alert">
+                  {formError}
                 </p>
               ) : null}
             </form>
