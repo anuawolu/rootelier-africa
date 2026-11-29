@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 
 const YOUTUBE_SERIES_URL = "https://www.youtube.com/@RootelierAfrica";
 const SERIES_THUMB_SRC = "/series/thumbnail.jpeg";
@@ -72,6 +72,92 @@ function LogoMark({ className }: { className?: string }) {
         d="M219 -358H330.6C346.5 -80.2 542.8 33.5 712 6C653 -205.4 532.2 -326.8 410.2 -361.6Q428.7 -368.3 446 -378.5Q486 -402 511 -440.5Q536 -479 536 -530Q536 -584 513 -617.5Q490 -651 452.5 -669Q415 -687 371 -693.5Q327 -700 284 -700H52L54 -688Q88 -688 107.5 -682Q127 -676 136 -656Q145 -636 147.5 -594Q150 -552 150 -479V-226Q150 -153 147.5 -110Q145 -67 136 -46Q127 -25 107.5 -18.5Q88 -12 54 -12L52 0H320L318 -12Q284 -12 264.5 -18.5Q245 -25 235 -46Q225 -67 222 -110Q219 -153 219 -226ZM219 -677H284Q367 -677 412.5 -640Q458 -603 458 -528Q458 -471 433.5 -436.5Q409 -402 369 -386Q329 -370 282 -370H219ZM376 -304C474 -262 576 -170 656 -36C558 -142 446 -230 376 -304Z"
       />
     </svg>
+  );
+}
+
+type SocialLink = { label: string; href: string | null; icon: ReactNode };
+
+const iconProps = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.6,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+  focusable: false,
+};
+
+const SOCIAL_LINKS: SocialLink[] = [
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/rootelierafrica",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    label: "YouTube",
+    href: "https://www.youtube.com/@RootelierAfrica",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+        <path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    label: "X",
+    href: "https://x.com/rootelierafrica",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M4.5 4.5l15 15M19.5 4.5l-15 15" />
+      </svg>
+    ),
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@rootelierafrica",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M14 3.5v11.2a3.7 3.7 0 1 1-3.7-3.7" />
+        <path d="M14 3.5c.3 2.4 1.9 4 4.5 4.2" />
+      </svg>
+    ),
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/rootelier-africa-519b69372/",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M6.5 10v7.5M6.5 6.6v.1" />
+        <path d="M11 17.5V10M11 13a3 3 0 0 1 6 0v4.5" />
+      </svg>
+    ),
+  },
+];
+
+function SocialLinks() {
+  return (
+    <ul className="social-links" aria-label="Rootelier Africa on social media">
+      {SOCIAL_LINKS.map(({ label, href, icon }) => (
+        <li key={label}>
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer me" aria-label={label}>
+              {icon}
+            </a>
+          ) : (
+            <span className="social-placeholder" aria-label={`${label} (coming soon)`} title="Coming soon">
+              {icon}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -333,6 +419,15 @@ export default function Home() {
                 <a href="#series">Series</a>
               </li>
               <li>
+                <a
+                  href="https://rootelierafrica.substack.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Articles
+                </a>
+              </li>
+              <li>
                 <a href="#contact">Contact</a>
               </li>
             </ul>
@@ -564,8 +659,9 @@ export default function Home() {
               <LogoMark className="logo-mark" />
               <span>Rootelier Africa</span>
             </p>
+            <SocialLinks />
             <p className="footer-meta">
-              © {new Date().getFullYear()} · Stories in every material
+              {new Date().getFullYear()} © Rootelier Africa
             </p>
           </div>
         </footer>
