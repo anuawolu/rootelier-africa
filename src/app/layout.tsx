@@ -41,7 +41,12 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-  verification: { google: "dAQdDTMGcZPwh6x7m8K8euYl_0nA4bUHzyC0kggk180" },
+  verification: {
+    google: [
+      "dAQdDTMGcZPwh6x7m8K8euYl_0nA4bUHzyC0kggk180",
+      "4YT1mgalev5MJzvhgen-xIn16MbmhbKugFjiRTGPFfk",
+    ],
+  },
   openGraph: {
     type: "website",
     url: "/",
