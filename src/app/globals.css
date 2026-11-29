@@ -1077,9 +1077,18 @@ h3 {
      before the next one slides over it. */
   .hero,
   .section.about,
-  .section.series,
-  .section.contact {
+  .section.series {
     margin-bottom: 35svh;
+  }
+
+  /* The last panel before the footer gets no extra gap, so no stripe of
+     page background shows between the contact form and the footer. */
+  .section.contact {
+    margin-bottom: 0;
+  }
+
+  main {
+    background: var(--bone);
   }
 }
 
