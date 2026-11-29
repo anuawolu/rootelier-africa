@@ -1072,6 +1072,15 @@ h3 {
   .site-footer {
     padding: 2rem 0;
   }
+
+  /* Dwell time: each full panel stays still on screen for a while
+     before the next one slides over it. */
+  .hero,
+  .section.about,
+  .section.series,
+  .section.contact {
+    margin-bottom: 35svh;
+  }
 }
 
 .menu-toggle {
@@ -1157,7 +1166,7 @@ h3 {
 /* Big wordmark on phones: two lines, large, so it keeps its presence */
 @media (max-width: 720px) {
   .story-brand {
-    font-size: clamp(3rem, 18.5vw, 5.5rem);
+    font-size: clamp(2.4rem, 14vw, 5rem);
     line-height: 0.98;
     letter-spacing: 0.01em;
     white-space: normal;
