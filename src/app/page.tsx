@@ -526,7 +526,7 @@ export default function Home() {
           aria-labelledby="series-heading"
         >
           <div className="wrap series-grid">
-            <div className="reveal">
+            <div className="series-copy reveal">
               <span className="section-label">New Series</span>
               <h2 id="series-heading">From workshop to screen</h2>
               <p className="lede">
@@ -534,7 +534,9 @@ export default function Home() {
                 short films that sit with process, place, and the businesses
                 building on tradition.
               </p>
-              <div className="series-actions">
+            </div>
+
+            <div className="series-actions reveal reveal-delay-1">
                 <a
                   className="btn btn-primary"
                   href={YOUTUBE_SERIES_URL}
@@ -542,7 +544,21 @@ export default function Home() {
                   rel="noopener noreferrer"
                 >
                   Watch on YouTube
-                  <span aria-hidden="true">↗</span>
+                  <svg
+                    className="btn-arrow"
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M7 17L17 7M8 7h9v9" />
+                  </svg>
                 </a>
                 <a
                   className="btn btn-series-secondary"
@@ -552,11 +568,10 @@ export default function Home() {
                 >
                   View all episodes
                 </a>
-              </div>
             </div>
 
             <a
-              className="series-panel reveal reveal-delay-1"
+              className="series-panel reveal reveal-delay-2"
               href={YOUTUBE_SERIES_URL}
               target="_blank"
               rel="noopener noreferrer"

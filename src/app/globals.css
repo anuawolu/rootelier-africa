@@ -653,9 +653,17 @@ h3 {
   position: relative;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 3rem;
+  grid-template-areas:
+    "copy panel"
+    "actions panel";
+  column-gap: 3rem;
+  row-gap: 0;
   align-items: center;
 }
+
+.series-copy { grid-area: copy; align-self: end; }
+.series-actions { grid-area: actions; align-self: start; }
+.series-panel { grid-area: panel; }
 
 .series .section-label {
   color: var(--bone);
@@ -750,10 +758,32 @@ h3 {
 }
 
 @media (max-width: 860px) {
+  /* copy, then the video panel, then the buttons side by side */
   .series-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    grid-template-areas:
+      "copy"
+      "panel"
+      "actions";
+    row-gap: 1.75rem;
   }
+
+  .series-copy { align-self: auto; }
+  .series-copy .lede { margin-bottom: 0; }
+  .series-actions { align-self: auto; flex-wrap: nowrap; gap: 0.6rem; }
+
+  .series-actions .btn {
+    flex: 1 1 0;
+    padding-inline: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .series-actions .btn-arrow { display: none; }
 }
 
 /* Contact */
@@ -1002,5 +1032,78 @@ h3 {
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+
+/* ─── Mobile and tablet fixes ─── */
+.btn-arrow {
+  flex: none;
+}
+
+@media (max-width: 800px) {
+  /* Stacked "slide-up" panels are for desktop. On phones, tall panels
+     (like the contact form) got covered by the next panel, so they
+     scroll normally instead. */
+  .slide-up,
+  .hero {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    box-shadow: none;
+  }
+
+  .hero {
+    height: auto;
+  }
+
+  .section {
+    padding: 3.5rem 0;
+  }
+
+  .story {
+    min-height: 0;
+    padding: 2rem 0 2.25rem;
+  }
+
+  .site-footer {
+    padding: 2rem 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Header: logo on its own row, links underneath, no overlap */
+  .site-header {
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    min-height: 0;
+    padding-block: 1rem 0.9rem;
+  }
+
+  .hero-logo {
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    gap: 0.65rem;
+    white-space: nowrap;
+  }
+
+  .site-header .logo-mark {
+    --logo-size: 2.6rem;
+  }
+
+  .site-header nav {
+    width: 100%;
+  }
+
+  .hero-nav-links {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hero-nav-links a {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
   }
 }
