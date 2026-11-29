@@ -381,9 +381,9 @@ export default function Home() {
           aria-labelledby="story-heading"
         >
           <div className="story-brand-wrap">
-            <h2 id="story-heading" className="story-brand">
+            <h1 id="story-heading" className="story-brand">
               ROOTELIER AFRICA
-            </h2>
+            </h1>
           </div>
         </section>
 

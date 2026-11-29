@@ -14,10 +14,70 @@ const body = Inter({
   weight: ["400", "500", "600"],
 });
 
+const SITE_URL = "https://rootelier-africa.vercel.app";
+const SITE_NAME = "Rootelier Africa";
+const DESCRIPTION =
+  "Rootelier Africa is a design-led storytelling platform exploring African materials — textiles, basketry, pottery, wood carving — and the businesses shaping them into modern African products.";
+
 export const metadata: Metadata = {
-  title: "Rootelier Africa — The stories inside every material",
-  description:
-    "Rootelier Africa is a design-led storytelling platform exploring African materials — textiles, basketry, pottery, wood carving — and the businesses shaping them into modern products.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Rootelier Africa — African stories, craft and physical products",
+    template: "%s | Rootelier Africa",
+  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "Rootelier",
+    "Rootelier Africa",
+    "African stories",
+    "African craft",
+    "African physical products",
+    "Aso Oke",
+    "African textiles",
+    "African basketry",
+    "African pottery",
+    "African wood carving",
+  ],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    title: "Rootelier Africa — African stories, craft and physical products",
+    description: DESCRIPTION,
+    images: [{ url: "/series/thumbnail.jpeg", alt: "Rootelier Africa — The Woven Series" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rootelier Africa — African stories, craft and physical products",
+    description: DESCRIPTION,
+    images: ["/series/thumbnail.jpeg"],
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      alternateName: ["Rootelier", "RTLR"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      description: DESCRIPTION,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      alternateName: "Rootelier",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,7 +86,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${body.variable} ${body.className}`}
     >
-      <body>{children}</body>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }
