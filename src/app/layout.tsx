@@ -14,7 +14,7 @@ const body = Inter({
   weight: ["400", "500", "600"],
 });
 
-const SITE_URL = "https://rootelier-africa.vercel.app";
+const SITE_URL = "https://www.rootelierafrica.com";
 const SITE_NAME = "Rootelier Africa";
 const DESCRIPTION =
   "Rootelier Africa is a design-led storytelling platform exploring African materials — textiles, basketry, pottery, wood carving — and the businesses shaping them into modern African products.";
