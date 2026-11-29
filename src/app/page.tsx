@@ -50,8 +50,30 @@ function roleForMaterial(step: number, materialIndex: number): ShuffleRole {
 
 const SHUFFLE_INTERVAL_MS = 4200;
 const SHUFFLE_TRANSFORM_MS = 1400;
+/** Intro: photos fade in first; the caption follows once they have settled. */
+const CAPTION_DELAY_MS = 1100;
 
 type TileMotion = "exiting" | "snap";
+
+/** R with a leaf for a leg, inside a round badge. The badge is part of the SVG, so it scales as one piece. */
+function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle className="logo-badge-bg" cx="50" cy="50" r="50" />
+      <path
+        className="logo-badge-fg"
+        fillRule="evenodd"
+        transform="translate(16.26 80.46) scale(0.0883)"
+        d="M219 -358H330.6C346.5 -80.2 542.8 33.5 712 6C653 -205.4 532.2 -326.8 410.2 -361.6Q428.7 -368.3 446 -378.5Q486 -402 511 -440.5Q536 -479 536 -530Q536 -584 513 -617.5Q490 -651 452.5 -669Q415 -687 371 -693.5Q327 -700 284 -700H52L54 -688Q88 -688 107.5 -682Q127 -676 136 -656Q145 -636 147.5 -594Q150 -552 150 -479V-226Q150 -153 147.5 -110Q145 -67 136 -46Q127 -25 107.5 -18.5Q88 -12 54 -12L52 0H320L318 -12Q284 -12 264.5 -18.5Q245 -25 235 -46Q225 -67 222 -110Q219 -153 219 -226ZM219 -677H284Q367 -677 412.5 -640Q458 -603 458 -528Q458 -471 433.5 -436.5Q409 -402 369 -386Q329 -370 282 -370H219ZM376 -304C474 -262 576 -170 656 -36C558 -142 446 -230 376 -304Z"
+      />
+    </svg>
+  );
+}
 
 export default function Home() {
   const pageRef = useRef<HTMLDivElement>(null);
@@ -60,7 +82,8 @@ export default function Home() {
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [shuffleStep, setShuffleStep] = useState(0);
-  const [captionVisible, setCaptionVisible] = useState(true);
+  const [captionVisible, setCaptionVisible] = useState(false);
+  const [stageReady, setStageReady] = useState(false);
   const [captionMaterial, setCaptionMaterial] = useState<
     (typeof SHUFFLE_MATERIALS)[number]
   >(SHUFFLE_MATERIALS[0]);
@@ -78,7 +101,49 @@ export default function Home() {
     return `hero-tile is-${roleForMaterial(shuffleStep, index)}`;
   }
 
+  // Intro, step 1: wait for the featured photo, then fade the photos in.
   useEffect(() => {
+    let done = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const markReady = () => {
+      if (done) return;
+      done = true;
+      requestAnimationFrame(() => setStageReady(true));
+    };
+
+    const main = document.querySelector<HTMLImageElement>(
+      ".hero-tile.is-main img",
+    );
+    if (!main || main.complete) {
+      markReady();
+    } else {
+      main.addEventListener("load", markReady, { once: true });
+      timers.push(setTimeout(markReady, 2500)); // never leave the hero blank
+    }
+
+    return () => {
+      done = true;
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  // Intro, step 2: once the photos are in, bring the caption in after them.
+  useEffect(() => {
+    if (!stageReady) return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timer = setTimeout(
+      () => setCaptionVisible(true),
+      prefersReduced ? 0 : CAPTION_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [stageReady]);
+
+  useEffect(() => {
+    // Intro, step 3: the shuffle only starts after the intro has played.
+    if (!stageReady) return;
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -178,7 +243,7 @@ export default function Home() {
       exitTimersRef.current.forEach(clearTimeout);
       exitTimersRef.current = [];
     };
-  }, []);
+  }, [stageReady]);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -255,8 +320,9 @@ export default function Home() {
 
       <main>
         <header className="site-header">
-          <a className="hero-logo" href="#top">
-            Rootelier Africa
+          <a className="hero-logo" href="#top" aria-label="Rootelier Africa — home">
+            <LogoMark className="logo-mark" />
+            <span>Rootelier Africa</span>
           </a>
           <nav aria-label="Primary">
             <ul className="hero-nav-links">
@@ -276,7 +342,10 @@ export default function Home() {
         <section className="hero" id="top" aria-label="Rootelier">
           <div className="hero-body">
             <div className="hero-shuffle">
-              <div className="hero-stage" aria-hidden="true">
+              <div
+                className={`hero-stage${stageReady ? " is-ready" : ""}`}
+                aria-hidden="true"
+              >
                 {SHUFFLE_MATERIALS.map((material, index) => (
                   <figure
                     key={material.label}
@@ -491,7 +560,10 @@ export default function Home() {
 
         <footer className="slide-up site-footer">
           <div className="wrap footer-row">
-            <p className="footer-brand">Rootelier Africa</p>
+            <p className="footer-brand">
+              <LogoMark className="logo-mark" />
+              <span>Rootelier Africa</span>
+            </p>
             <p className="footer-meta">
               © {new Date().getFullYear()} · Stories in every material
             </p>

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Sora, Work_Sans } from "next/font/google";
+import { Gilda_Display, Inter } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({
+const display = Gilda_Display({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: "400",
 });
 
-const workSans = Work_Sans({
+const body = Inter({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${workSans.variable} ${workSans.className}`}
+      className={`${display.variable} ${body.variable} ${body.className}`}
     >
       <body>{children}</body>
     </html>
