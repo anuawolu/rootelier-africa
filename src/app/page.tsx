@@ -176,7 +176,9 @@ export default function Home() {
   // (and its buttons) have scrolled into view, then the next panel slides over.
   useEffect(() => {
     const panels = Array.from(
-      document.querySelectorAll<HTMLElement>(".slide-up, .hero"),
+      document.querySelectorAll<HTMLElement>(
+        ".slide-up:not(.contact):not(.site-footer), .hero",
+      ),
     );
     const update = () => {
       const viewport = window.innerHeight;
