@@ -170,6 +170,39 @@ export default function Home() {
   const [shuffleStep, setShuffleStep] = useState(0);
   const [captionVisible, setCaptionVisible] = useState(false);
   const [stageReady, setStageReady] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Slide-over stack: a panel taller than the screen pins only once its bottom
+  // (and its buttons) have scrolled into view, then the next panel slides over.
+  useEffect(() => {
+    const panels = Array.from(
+      document.querySelectorAll<HTMLElement>(".slide-up, .hero"),
+    );
+    const update = () => {
+      const viewport = window.innerHeight;
+      panels.forEach((panel) => {
+        const top = Math.min(0, viewport - panel.offsetHeight);
+        panel.style.top = `${top}px`;
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    panels.forEach((panel) => observer.observe(panel));
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   const [captionMaterial, setCaptionMaterial] = useState<
     (typeof SHUFFLE_MATERIALS)[number]
   >(SHUFFLE_MATERIALS[0]);
@@ -410,8 +443,38 @@ export default function Home() {
             <LogoMark className="logo-mark" />
             <span>Rootelier Africa</span>
           </a>
-          <nav aria-label="Primary">
-            <ul className="hero-nav-links">
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="primary-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {menuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
+          <nav
+            id="primary-nav"
+            className={`site-nav${menuOpen ? " is-open" : ""}`}
+            aria-label="Primary"
+          >
+            <ul className="hero-nav-links" onClick={() => setMenuOpen(false)}>
               <li>
                 <a href="#about">About</a>
               </li>
